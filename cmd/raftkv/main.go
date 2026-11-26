@@ -1,7 +1,17 @@
 package main
 
-import "fmt"
+import (
+	"net/http"
+
+	"github.com/nolannguyen1212/raftkv/internal/handler"
+)
 
 func main() {
-	fmt.Println("hello raftkv")
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("/healthz", handler.Healthz)
+
+	if err := http.ListenAndServe(":8080", mux); err != nil {
+		panic(err)
+	}
 }
