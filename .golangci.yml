@@ -1,0 +1,12 @@
+version: "2"
+linters:
+  enable:
+    - revive
+  settings:
+    revive:
+      rules:
+        - name: unused-parameter
+        - name: error-return
+        - name: error-naming
+        - name: var-naming
+        - name: indent-error-flow

@@ -1,0 +1,21 @@
+BINARY := raftkv
+BIN_DIR := bin
+
+.DEFAULT_GOAL := help
+.PHONY: help build run lint fmt test
+
+
+help: ## show targets
+	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
+
+build: ## build BINARY
+	go build -o $(BIN_DIR)/$(BINARY) ./cmd/raftkv
+
+run: ## run server
+	go run ./cmd/raftkv
+
+lint: ## golangci-lint
+	golangci-lint run ./...
+
+test: ## run tests
+	go test -race ./...
