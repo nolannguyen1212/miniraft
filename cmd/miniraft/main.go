@@ -4,8 +4,8 @@ import (
 	"net"
 	"net/http"
 
-	"github.com/nolannguyen1212/raftkv/internal/handler"
-	"github.com/nolannguyen1212/raftkv/internal/logger"
+	"github.com/nolannguyen1212/miniraft/internal/handler"
+	"github.com/nolannguyen1212/miniraft/internal/logger"
 )
 
 func main() {

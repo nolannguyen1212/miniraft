@@ -1,4 +1,4 @@
-BINARY := raftkv
+BINARY := miniraft
 BIN_DIR := bin
 
 .DEFAULT_GOAL := help
@@ -9,10 +9,10 @@ help: ## show targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "%-10s %s\n", $$1, $$2}'
 
 build: ## build BINARY
-	go build -o $(BIN_DIR)/$(BINARY) ./cmd/raftkv
+	go build -o $(BIN_DIR)/$(BINARY) ./cmd/miniraft
 
 run: ## run server
-	go run ./cmd/raftkv
+	go run ./cmd/miniraft
 
 lint: ## golangci-lint
 	golangci-lint run ./...
