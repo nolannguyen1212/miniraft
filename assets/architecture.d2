@@ -1,0 +1,46 @@
+direction: down
+
+title: A Raft cluster {
+  shape: text
+  near: top-center
+  style.font-size: 32
+}
+
+classes: {
+  follower: {
+    shape: circle
+    width: 170
+    height: 170
+  }
+}
+
+leader: Leader\nterm 3 {
+  shape: circle
+  width: 220
+  height: 220
+  style.fill: "#8b7bc7"
+  style.font-color: "#ffffff"
+  style.bold: true
+  style.font-size: 20
+}
+
+follower_1: Follower\nterm 3 {
+  class: follower
+}
+
+follower_2: Follower\nterm 3 {
+  class: follower
+}
+
+follower_3: Follower\nterm 3 {
+  class: follower
+}
+
+follower_4: Follower\nterm 3 {
+  class: follower
+}
+
+leader -> follower_1: heartbeat
+leader -> follower_2: heartbeat
+leader -> follower_3: heartbeat
+leader -> follower_4: heartbeat

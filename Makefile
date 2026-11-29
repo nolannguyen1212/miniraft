@@ -2,7 +2,7 @@ BINARY := miniraft
 BIN_DIR := bin
 
 .DEFAULT_GOAL := help
-.PHONY: help build run proto lint fmt test
+.PHONY: help build run proto diagram lint fmt test
 
 
 help: ## show targets
@@ -16,6 +16,9 @@ run: ## run server
 
 proto: ## run protobuf gen
 	buf generate
+
+diagram: ## render d2 diagram
+	d2 --layout dagre --theme 200 --pad 24 assets/architecture.d2 assets/architecture.svg
 
 lint: ## golangci-lint
 	golangci-lint run ./...

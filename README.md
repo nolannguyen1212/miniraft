@@ -1,1 +1,46 @@
 # miniraft
+
+A Go implementation of the [Raft](https://raft.github.io/) consensus algorithm. Nodes talk to each other over gRPC, elect a leader, and keep it in charge with heartbeats.
+
+<p align="center"><img src="assets/architecture.svg" width="600" alt="A Raft cluster: one leader sends heartbeats to its followers"></p>
+
+## How it works
+
+Every node is a follower, a candidate, or a leader. A follower waits for heartbeats from the leader. If its election timer runs out first, it becomes a candidate, moves to the next term, votes for itself, and asks the other nodes for their votes. The first candidate to collect a majority becomes the leader, and its heartbeat timer then keeps the others quiet by sending a heartbeat every few milliseconds.
+
+Terms only grow. A node that sees a higher term steps down to follower, so an old leader gives up as soon as it hears about a newer one. Election timeouts are random, so nodes rarely start an election at the same moment and elections settle quickly.
+
+## Usage
+
+Go 1.26 or newer.
+
+```bash
+make run
+```
+
+The node listens for gRPC on `:8080`. With no peers it elects itself leader. Health check and reflection are enabled, so you can try it with `grpcurl`.
+
+```bash
+grpcurl -plaintext localhost:8080 grpc.health.v1.Health/Check
+```
+
+Configuration is through environment variables, all optional.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `NODE_ID` | random uuid | Node id, must match the id other nodes use for it |
+| `ADDR` | `:8080` | gRPC listen address |
+| `PEERS` | empty | Other nodes as `id=addr`, comma separated |
+| `ELECTION_TIMEOUT` | `300ms` | Base election timeout, randomized between `T` and `2T` |
+| `HEARTBEAT_INTERVAL` | `50ms` | How often the leader sends heartbeats |
+| `RPC_TIMEOUT` | `100ms` | Timeout of one call to a peer |
+
+## Build
+
+```bash
+make build
+make test
+make lint
+```
+
+To re-render the diagram after editing `assets/architecture.d2`, run `make diagram` (needs [d2](https://d2lang.com)).
