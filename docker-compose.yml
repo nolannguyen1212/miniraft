@@ -1,0 +1,5 @@
+services:
+  raft:
+    build: .
+    environment:
+      NODE_ID: raft1
