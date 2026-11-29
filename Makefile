@@ -2,7 +2,7 @@ BINARY := miniraft
 BIN_DIR := bin
 
 .DEFAULT_GOAL := help
-.PHONY: help build run lint fmt test
+.PHONY: help build run proto lint fmt test
 
 
 help: ## show targets
@@ -13,6 +13,9 @@ build: ## build BINARY
 
 run: ## run server
 	go run ./cmd/miniraft
+
+proto: ## run protobuf gen
+	buf generate
 
 lint: ## golangci-lint
 	golangci-lint run ./...
