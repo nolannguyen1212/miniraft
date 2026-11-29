@@ -1,6 +1,10 @@
 package raft
 
-import "slices"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 type NodeID = string
 
@@ -19,6 +23,10 @@ type Node struct {
 }
 
 func NewNode(id NodeID, peers []NodeID) *Node {
+	if id == NilNodeID {
+		id = uuid.NewString()
+	}
+
 	return &Node{
 		id:    id,
 		peers: slices.Clone(peers),

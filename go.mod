@@ -3,6 +3,7 @@ module github.com/nolannguyen1212/miniraft
 go 1.26.4
 
 require (
+	github.com/google/uuid v1.6.0
 	github.com/lmittmann/tint v1.2.1
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
