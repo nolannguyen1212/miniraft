@@ -1,29 +1,24 @@
 package main
 
 import (
-	"net"
-	"net/http"
+	"context"
+	"os"
 
-	"github.com/nolannguyen1212/miniraft/internal/handler"
+	"github.com/nolannguyen1212/miniraft/internal/config"
 	"github.com/nolannguyen1212/miniraft/internal/logger"
+	"github.com/nolannguyen1212/miniraft/internal/server"
 )
 
 func main() {
 	logger.Init()
 
-	addr := ":8080"
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/healthz", handler.Healthz)
-
-	listener, err := net.Listen("tcp", addr)
+	srv, err := server.New(config.Load())
 	if err != nil {
-		logger.Logger.Error("failed to start server", "error", err)
+		logger.Logger.Error("failed to create server", "error", err)
+		os.Exit(1)
 	}
 
-	logger.Logger.Info("server started", "addr", addr)
-
-	if err := http.Serve(listener, mux); err != nil {
+	if err := srv.Run(context.Background()); err != nil {
 		logger.Logger.Error("server stopped", "error", err)
 	}
 }
