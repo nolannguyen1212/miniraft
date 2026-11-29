@@ -29,7 +29,10 @@ func New(cfg config.Config) (*Server, error) {
 	raftServer := raft.NewServer(
 		raft.NewNode(cfg.ID, slices.Collect(maps.Keys(cfg.Peers))),
 		client,
-		raft.Config{ElectionTimeout: cfg.ElectionTimeout},
+		raft.Config{
+			ElectionTimeout:   cfg.ElectionTimeout,
+			HeartbeatInterval: cfg.HeartbeatInterval,
+		},
 	)
 
 	return &Server{

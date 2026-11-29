@@ -7,20 +7,22 @@ import (
 )
 
 type Config struct {
-	ID              string
-	Addr            string
-	Peers           map[string]string
-	ElectionTimeout time.Duration
-	RPCTimeout      time.Duration
+	ID                string
+	Addr              string
+	Peers             map[string]string
+	ElectionTimeout   time.Duration
+	HeartbeatInterval time.Duration
+	RPCTimeout        time.Duration
 }
 
 func Load() Config {
 	return Config{
-		ID:              os.Getenv("NODE_ID"),
-		Addr:            getString("ADDR", ":8080"),
-		Peers:           parsePeers(os.Getenv("PEERS")),
-		ElectionTimeout: getDuration("ELECTION_TIMEOUT", 300*time.Millisecond),
-		RPCTimeout:      getDuration("RPC_TIMEOUT", 100*time.Millisecond),
+		ID:                os.Getenv("NODE_ID"),
+		Addr:              getString("ADDR", ":8080"),
+		Peers:             parsePeers(os.Getenv("PEERS")),
+		ElectionTimeout:   getDuration("ELECTION_TIMEOUT", 300*time.Millisecond),
+		HeartbeatInterval: getDuration("HEARTBEAT_INTERVAL", 50*time.Millisecond),
+		RPCTimeout:        getDuration("RPC_TIMEOUT", 100*time.Millisecond),
 	}
 }
 

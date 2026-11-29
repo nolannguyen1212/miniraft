@@ -15,4 +15,9 @@ type Transport interface {
 		nodeID NodeID,
 		req *raftv1.RequestVoteRequest,
 	) (*raftv1.RequestVoteResponse, error)
+	Heartbeat(
+		ctx context.Context,
+		nodeID NodeID,
+		req *raftv1.HeartbeatRequest,
+	) (*raftv1.HeartbeatResponse, error)
 }

@@ -21,6 +21,9 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.ElectionTimeout != 300*time.Millisecond {
 		t.Fatalf("election timeout = %v, want 300ms", cfg.ElectionTimeout)
 	}
+	if cfg.HeartbeatInterval != 50*time.Millisecond {
+		t.Fatalf("heartbeat interval = %v, want 50ms", cfg.HeartbeatInterval)
+	}
 	if cfg.RPCTimeout != 100*time.Millisecond {
 		t.Fatalf("rpc timeout = %v, want 100ms", cfg.RPCTimeout)
 	}
@@ -31,6 +34,7 @@ func TestLoadFromEnv(t *testing.T) {
 	t.Setenv("ADDR", ":9090")
 	t.Setenv("PEERS", "raft2=raft2:8080,raft3=raft3:8080")
 	t.Setenv("ELECTION_TIMEOUT", "1s")
+	t.Setenv("HEARTBEAT_INTERVAL", "20ms")
 	t.Setenv("RPC_TIMEOUT", "50ms")
 
 	cfg := Load()
@@ -50,6 +54,9 @@ func TestLoadFromEnv(t *testing.T) {
 	}
 	if cfg.ElectionTimeout != time.Second {
 		t.Fatalf("election timeout = %v, want 1s", cfg.ElectionTimeout)
+	}
+	if cfg.HeartbeatInterval != 20*time.Millisecond {
+		t.Fatalf("heartbeat interval = %v, want 20ms", cfg.HeartbeatInterval)
 	}
 	if cfg.RPCTimeout != 50*time.Millisecond {
 		t.Fatalf("rpc timeout = %v, want 50ms", cfg.RPCTimeout)
