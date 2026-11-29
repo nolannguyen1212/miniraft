@@ -4,6 +4,7 @@ package raft.v1;
 
 service RaftService {
   rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+  rpc Heartbeat(HeartbeatRequest) returns (HeartbeatResponse);
 }
 
 message RequestVoteRequest {
@@ -17,4 +18,13 @@ message RequestVoteResponse {
   int64 term = 1;
   string voter_id = 2;
   bool vote_granted = 3;
+}
+
+message HeartbeatRequest {
+  int64 term = 1;
+  string leader_id = 2;
+}
+
+message HeartbeatResponse {
+  int64 term = 1;
 }
