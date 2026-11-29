@@ -1,8 +1,14 @@
 package raft
 
-import "testing"
+import (
+	"testing"
 
-func newNodeWithLog(t *testing.T, terms ...int) *Node {
+	"google.golang.org/protobuf/proto"
+
+	raftv1 "github.com/nolannguyen1212/miniraft/proto/raft/v1"
+)
+
+func newNodeWithLog(t *testing.T, terms ...int64) *Node {
 	t.Helper()
 
 	node := NewNode("a", []NodeID{"b", "c"})
@@ -14,7 +20,7 @@ func newNodeWithLog(t *testing.T, terms ...int) *Node {
 func TestQuorum(t *testing.T) {
 	tests := []struct {
 		peers int
-		want  int
+		want  int64
 	}{
 		{
 			peers: 0,
@@ -66,13 +72,13 @@ func TestStartElectionBuildsVoteRequest(t *testing.T) {
 
 	req := node.StartElection()
 
-	want := VoteRequest{
+	want := &raftv1.RequestVoteRequest{
 		Term:         1,
-		CandidateID:  "a",
+		CandidateId:  "a",
 		LastLogIndex: 2,
 		LastLogTerm:  2,
 	}
-	if req != want {
+	if !proto.Equal(req, want) {
 		t.Fatalf("request = %+v, want %+v", req, want)
 	}
 	if got := node.Status().State; got != Candidate {
@@ -95,12 +101,12 @@ func TestHandleVoteRequest(t *testing.T) {
 	tests := []struct {
 		name         string
 		state        NodeState
-		term         int
+		term         int64
 		votedFor     NodeID
-		logTerms     []int
-		req          VoteRequest
+		logTerms     []int64
+		req          *raftv1.RequestVoteRequest
 		wantGranted  bool
-		wantTerm     int
+		wantTerm     int64
 		wantVotedFor NodeID
 		wantState    NodeState
 	}{
@@ -109,9 +115,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     0,
 			votedFor: NilNodeID,
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        1,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  true,
 			wantTerm:     1,
@@ -123,9 +129,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     1,
 			votedFor: NilNodeID,
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        1,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  true,
 			wantTerm:     1,
@@ -137,9 +143,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     3,
 			votedFor: NilNodeID,
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        2,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  false,
 			wantTerm:     3,
@@ -151,9 +157,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     1,
 			votedFor: "c",
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        1,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  false,
 			wantTerm:     1,
@@ -165,9 +171,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     1,
 			votedFor: "b",
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        1,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  true,
 			wantTerm:     1,
@@ -179,9 +185,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     1,
 			votedFor: "c",
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        2,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  true,
 			wantTerm:     2,
@@ -193,10 +199,10 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     0,
 			votedFor: NilNodeID,
-			logTerms: []int{2},
-			req: VoteRequest{
+			logTerms: []int64{2},
+			req: &raftv1.RequestVoteRequest{
 				Term:         3,
-				CandidateID:  "b",
+				CandidateId:  "b",
 				LastLogIndex: 5,
 				LastLogTerm:  1,
 			},
@@ -210,10 +216,10 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     0,
 			votedFor: NilNodeID,
-			logTerms: []int{1, 1},
-			req: VoteRequest{
+			logTerms: []int64{1, 1},
+			req: &raftv1.RequestVoteRequest{
 				Term:         1,
-				CandidateID:  "b",
+				CandidateId:  "b",
 				LastLogIndex: 1,
 				LastLogTerm:  1,
 			},
@@ -227,10 +233,10 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Follower,
 			term:     0,
 			votedFor: NilNodeID,
-			logTerms: []int{1, 1, 1},
-			req: VoteRequest{
+			logTerms: []int64{1, 1, 1},
+			req: &raftv1.RequestVoteRequest{
 				Term:         1,
-				CandidateID:  "b",
+				CandidateId:  "b",
 				LastLogIndex: 1,
 				LastLogTerm:  2,
 			},
@@ -244,10 +250,10 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Leader,
 			term:     2,
 			votedFor: "a",
-			logTerms: []int{2, 2},
-			req: VoteRequest{
+			logTerms: []int64{2, 2},
+			req: &raftv1.RequestVoteRequest{
 				Term:         3,
-				CandidateID:  "b",
+				CandidateId:  "b",
 				LastLogIndex: 1,
 				LastLogTerm:  1,
 			},
@@ -261,9 +267,9 @@ func TestHandleVoteRequest(t *testing.T) {
 			state:    Candidate,
 			term:     1,
 			votedFor: "a",
-			req: VoteRequest{
+			req: &raftv1.RequestVoteRequest{
 				Term:        1,
-				CandidateID: "b",
+				CandidateId: "b",
 			},
 			wantGranted:  false,
 			wantTerm:     1,
@@ -281,14 +287,14 @@ func TestHandleVoteRequest(t *testing.T) {
 
 			resp := node.HandleVoteRequest(tt.req)
 
-			if resp.VoteGranted != tt.wantGranted {
-				t.Fatalf("granted = %v, want %v", resp.VoteGranted, tt.wantGranted)
+			if resp.GetVoteGranted() != tt.wantGranted {
+				t.Fatalf("granted = %v, want %v", resp.GetVoteGranted(), tt.wantGranted)
 			}
-			if resp.Term != tt.wantTerm {
-				t.Fatalf("response term = %d, want %d", resp.Term, tt.wantTerm)
+			if resp.GetTerm() != tt.wantTerm {
+				t.Fatalf("response term = %d, want %d", resp.GetTerm(), tt.wantTerm)
 			}
-			if resp.VoterID != "a" {
-				t.Fatalf("voter = %q, want %q", resp.VoterID, "a")
+			if resp.GetVoterId() != "a" {
+				t.Fatalf("voter = %q, want %q", resp.GetVoterId(), "a")
 			}
 			if node.votedFor != tt.wantVotedFor {
 				t.Fatalf("votedFor = %q, want %q", node.votedFor, tt.wantVotedFor)
@@ -304,17 +310,17 @@ func TestHandleVoteResponse(t *testing.T) {
 	tests := []struct {
 		name      string
 		peers     []NodeID
-		responses []VoteResponse
+		responses []*raftv1.RequestVoteResponse
 		wantState NodeState
-		wantTerm  int
+		wantTerm  int64
 	}{
 		{
 			name:  "three nodes reach quorum with one vote",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 			},
@@ -324,10 +330,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "rejected vote is ignored",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: false,
 				},
 			},
@@ -337,10 +343,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "five nodes need more than one vote",
 			peers: []NodeID{"b", "c", "d", "e"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 			},
@@ -350,15 +356,15 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "five nodes reach quorum with two votes",
 			peers: []NodeID{"b", "c", "d", "e"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 				{
 					Term:        1,
-					VoterID:     "c",
+					VoterId:     "c",
 					VoteGranted: true,
 				},
 			},
@@ -368,15 +374,15 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "duplicate voter is counted once",
 			peers: []NodeID{"b", "c", "d", "e"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 			},
@@ -386,10 +392,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "stale term response is ignored",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        0,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 			},
@@ -399,10 +405,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "higher term rejection makes candidate step down",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        2,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: false,
 				},
 			},
@@ -412,10 +418,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "higher term granted response still makes candidate step down",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        2,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 			},
@@ -425,10 +431,10 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "unknown voter is ignored",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "x",
+					VoterId:     "x",
 					VoteGranted: true,
 				},
 			},
@@ -438,15 +444,15 @@ func TestHandleVoteResponse(t *testing.T) {
 		{
 			name:  "late vote after becoming leader is ignored",
 			peers: []NodeID{"b", "c"},
-			responses: []VoteResponse{
+			responses: []*raftv1.RequestVoteResponse{
 				{
 					Term:        1,
-					VoterID:     "b",
+					VoterId:     "b",
 					VoteGranted: true,
 				},
 				{
 					Term:        1,
-					VoterID:     "c",
+					VoterId:     "c",
 					VoteGranted: true,
 				},
 			},
@@ -478,9 +484,9 @@ func TestHandleVoteResponse(t *testing.T) {
 func TestHandleVoteResponseIgnoredWhenNotCandidate(t *testing.T) {
 	node := NewNode("a", []NodeID{"b", "c"})
 
-	node.HandleVoteResponse(VoteResponse{
+	node.HandleVoteResponse(&raftv1.RequestVoteResponse{
 		Term:        0,
-		VoterID:     "b",
+		VoterId:     "b",
 		VoteGranted: true,
 	})
 

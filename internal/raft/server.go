@@ -6,6 +6,8 @@ import (
 	"slices"
 	"sync"
 	"time"
+
+	raftv1 "github.com/nolannguyen1212/miniraft/proto/raft/v1"
 )
 
 type Config struct {
@@ -38,7 +40,7 @@ func (s *Server) Status() Status {
 	return s.node.Status()
 }
 
-func (s *Server) HandleVoteRequest(req VoteRequest) VoteResponse {
+func (s *Server) HandleVoteRequest(req *raftv1.RequestVoteRequest) *raftv1.RequestVoteResponse {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

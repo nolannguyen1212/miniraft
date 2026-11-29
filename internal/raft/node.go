@@ -2,7 +2,7 @@ package raft
 
 import "slices"
 
-type NodeID string
+type NodeID = string
 
 const NilNodeID NodeID = ""
 
@@ -10,7 +10,7 @@ type Node struct {
 	id    NodeID
 	peers []NodeID
 
-	term          int
+	term          int64
 	state         NodeState
 	votedFor      NodeID
 	votesReceived map[NodeID]bool
@@ -29,7 +29,7 @@ func NewNode(id NodeID, peers []NodeID) *Node {
 
 type Status struct {
 	ID    NodeID
-	Term  int
+	Term  int64
 	State NodeState
 }
 

@@ -21,7 +21,7 @@ func (s NodeState) String() string {
 	}
 }
 
-func (n *Node) observeTerm(term int) {
+func (n *Node) observeTerm(term int64) {
 	if term > n.term {
 		n.term = term
 		n.votedFor = NilNodeID

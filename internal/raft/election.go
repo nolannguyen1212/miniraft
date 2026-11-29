@@ -1,92 +1,83 @@
 package raft
 
-import "slices"
+import (
+	"slices"
 
-type VoteRequest struct {
-	Term         int
-	CandidateID  NodeID
-	LastLogIndex int
-	LastLogTerm  int
-}
+	raftv1 "github.com/nolannguyen1212/miniraft/proto/raft/v1"
+)
 
-type VoteResponse struct {
-	Term        int
-	VoterID     NodeID
-	VoteGranted bool
-}
-
-func (n *Node) StartElection() VoteRequest {
+func (n *Node) StartElection() *raftv1.RequestVoteRequest {
 	n.becomeCandidate()
 	n.becomeLeaderIfQuorum()
 
 	last := n.log.Last()
 
-	return VoteRequest{
+	return &raftv1.RequestVoteRequest{
 		Term:         n.term,
-		CandidateID:  n.id,
+		CandidateId:  n.id,
 		LastLogIndex: last.index,
 		LastLogTerm:  last.term,
 	}
 }
 
-func (n *Node) HandleVoteRequest(req VoteRequest) VoteResponse {
-	n.observeTerm(req.Term)
+func (n *Node) HandleVoteRequest(req *raftv1.RequestVoteRequest) *raftv1.RequestVoteResponse {
+	n.observeTerm(req.GetTerm())
 
 	granted := n.canGrantVote(req)
 
 	if granted {
-		n.votedFor = req.CandidateID
+		n.votedFor = req.GetCandidateId()
 	}
 
-	return VoteResponse{
+	return &raftv1.RequestVoteResponse{
 		Term:        n.term,
-		VoterID:     n.id,
+		VoterId:     n.id,
 		VoteGranted: granted,
 	}
 }
 
-func (n *Node) HandleVoteResponse(resp VoteResponse) {
-	n.observeTerm(resp.Term)
+func (n *Node) HandleVoteResponse(resp *raftv1.RequestVoteResponse) {
+	n.observeTerm(resp.GetTerm())
 
 	if n.state != Candidate {
 		return
 	}
 
-	if resp.Term != n.term {
+	if resp.GetTerm() != n.term {
 		return
 	}
 
-	if !resp.VoteGranted {
+	if !resp.GetVoteGranted() {
 		return
 	}
 
-	if !slices.Contains(n.peers, resp.VoterID) {
+	if !slices.Contains(n.peers, resp.GetVoterId()) {
 		return
 	}
 
-	n.votesReceived[resp.VoterID] = true
+	n.votesReceived[resp.GetVoterId()] = true
 	n.becomeLeaderIfQuorum()
 }
 
-func (n *Node) canGrantVote(req VoteRequest) bool {
-	if n.term != req.Term {
+func (n *Node) canGrantVote(req *raftv1.RequestVoteRequest) bool {
+	if n.term != req.GetTerm() {
 		return false
 	}
 
-	if n.votedFor != NilNodeID && n.votedFor != req.CandidateID {
+	if n.votedFor != NilNodeID && n.votedFor != req.GetCandidateId() {
 		return false
 	}
 
-	return n.log.IsUpToDate(req.LastLogTerm, req.LastLogIndex)
+	return n.log.IsUpToDate(req.GetLastLogTerm(), req.GetLastLogIndex())
 }
 
 func (n *Node) becomeLeaderIfQuorum() {
-	if len(n.votesReceived) >= n.quorum() {
+	if int64(len(n.votesReceived)) >= n.quorum() {
 		n.becomeLeader()
 	}
 }
 
-func (n *Node) quorum() int {
-	clusterSize := len(n.peers) + 1
+func (n *Node) quorum() int64 {
+	clusterSize := int64(len(n.peers)) + 1
 	return clusterSize/2 + 1
 }

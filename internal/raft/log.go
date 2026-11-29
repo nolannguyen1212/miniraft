@@ -5,8 +5,8 @@ import "errors"
 var ErrLogIndexGap = errors.New("log index is not contiguous")
 
 type LogEntry struct {
-	index int
-	term  int
+	index int64
+	term  int64
 }
 
 var sentinelEntry = LogEntry{
@@ -32,8 +32,8 @@ func (r *RaftLog) Append(entry LogEntry) error {
 	return nil
 }
 
-func (r *RaftLog) Get(index int) (LogEntry, bool) {
-	if index < 0 || index >= len(r.entries) {
+func (r *RaftLog) Get(index int64) (LogEntry, bool) {
+	if index < 0 || index >= int64(len(r.entries)) {
 		return LogEntry{}, false
 	}
 	return r.entries[index], true
@@ -43,7 +43,7 @@ func (r *RaftLog) Last() LogEntry {
 	return r.entries[len(r.entries)-1]
 }
 
-func (r *RaftLog) IsUpToDate(lastTerm, lastIndex int) bool {
+func (r *RaftLog) IsUpToDate(lastTerm, lastIndex int64) bool {
 	last := r.Last()
 
 	if lastTerm != last.term {

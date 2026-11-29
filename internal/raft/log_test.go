@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-func newLogWithTerms(t *testing.T, terms ...int) *RaftLog {
+func newLogWithTerms(t *testing.T, terms ...int64) *RaftLog {
 	t.Helper()
 
 	log := NewRaftLog()
 
 	for i, term := range terms {
 		err := log.Append(LogEntry{
-			index: i + 1,
+			index: int64(i + 1),
 			term:  term,
 		})
 		if err != nil {
@@ -34,10 +34,10 @@ func TestNewRaftLogStartsWithSentinel(t *testing.T) {
 func TestAppend(t *testing.T) {
 	tests := []struct {
 		name      string
-		existing  []int
+		existing  []int64
 		entry     LogEntry
 		wantErr   error
-		wantIndex int
+		wantIndex int64
 	}{
 		{
 			name:     "first entry",
@@ -51,7 +51,7 @@ func TestAppend(t *testing.T) {
 		},
 		{
 			name:     "next entry",
-			existing: []int{1},
+			existing: []int64{1},
 			entry: LogEntry{
 				index: 2,
 				term:  1,
@@ -81,7 +81,7 @@ func TestAppend(t *testing.T) {
 		},
 		{
 			name:     "duplicate index",
-			existing: []int{1},
+			existing: []int64{1},
 			entry: LogEntry{
 				index: 1,
 				term:  1,
@@ -112,9 +112,9 @@ func TestGet(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		index    int
+		index    int64
 		wantOK   bool
-		wantTerm int
+		wantTerm int64
 	}{
 		{
 			name:     "negative index",
@@ -165,9 +165,9 @@ func TestGet(t *testing.T) {
 func TestUpToDate(t *testing.T) {
 	tests := []struct {
 		name      string
-		logTerms  []int
-		lastTerm  int
-		lastIndex int
+		logTerms  []int64
+		lastTerm  int64
+		lastIndex int64
 		want      bool
 	}{
 		{
@@ -186,35 +186,35 @@ func TestUpToDate(t *testing.T) {
 		},
 		{
 			name:      "higher last term wins over shorter log",
-			logTerms:  []int{1, 1, 2},
+			logTerms:  []int64{1, 1, 2},
 			lastTerm:  3,
 			lastIndex: 1,
 			want:      true,
 		},
 		{
 			name:      "lower last term loses over longer log",
-			logTerms:  []int{1, 1, 2},
+			logTerms:  []int64{1, 1, 2},
 			lastTerm:  1,
 			lastIndex: 10,
 			want:      false,
 		},
 		{
 			name:      "same term and same index",
-			logTerms:  []int{1, 1, 2},
+			logTerms:  []int64{1, 1, 2},
 			lastTerm:  2,
 			lastIndex: 3,
 			want:      true,
 		},
 		{
 			name:      "same term and longer log",
-			logTerms:  []int{1, 1, 2},
+			logTerms:  []int64{1, 1, 2},
 			lastTerm:  2,
 			lastIndex: 4,
 			want:      true,
 		},
 		{
 			name:      "same term and shorter log",
-			logTerms:  []int{1, 1, 2},
+			logTerms:  []int64{1, 1, 2},
 			lastTerm:  2,
 			lastIndex: 2,
 			want:      false,

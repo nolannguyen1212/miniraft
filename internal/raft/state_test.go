@@ -38,11 +38,11 @@ func TestObserveTerm(t *testing.T) {
 	tests := []struct {
 		name         string
 		state        NodeState
-		term         int
+		term         int64
 		votedFor     NodeID
-		observed     int
+		observed     int64
 		wantState    NodeState
-		wantTerm     int
+		wantTerm     int64
 		wantVotedFor NodeID
 	}{
 		{
