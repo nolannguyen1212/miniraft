@@ -1,9 +1,16 @@
 package raft
 
-import "errors"
+import (
+	"context"
+	"errors"
+)
 
 var ErrUnreachable = errors.New("peer is unreachable")
 
 type Transport interface {
-	RequestVote(to NodeID, req VoteRequest) (VoteResponse, error)
+	RequestVote(
+		ctx context.Context,
+		nodeID NodeID,
+		req VoteRequest,
+	) (VoteResponse, error)
 }

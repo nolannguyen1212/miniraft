@@ -49,7 +49,7 @@ func (s *Server) run(ctx context.Context) {
 	for {
 		select {
 		case <-time.After(s.randomTimeout()):
-			s.startElection()
+			s.startElection(ctx)
 		case <-ctx.Done():
 			return
 		}
@@ -60,7 +60,7 @@ func (s *Server) randomTimeout() time.Duration {
 	return s.cfg.ElectionTimeout + rand.N(s.cfg.ElectionTimeout)
 }
 
-func (s *Server) startElection() {
+func (s *Server) startElection(ctx context.Context) {
 	s.mu.Lock()
 
 	if s.node.state == Leader {
@@ -74,7 +74,7 @@ func (s *Server) startElection() {
 	s.mu.Unlock()
 
 	for _, nodeID := range peers {
-		resp, err := s.transport.RequestVote(nodeID, req)
+		resp, err := s.transport.RequestVote(ctx, nodeID, req)
 		if err != nil {
 			continue
 		}
