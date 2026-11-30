@@ -2,7 +2,7 @@
 
 A Go implementation of the [Raft](https://raft.github.io/) consensus algorithm. Nodes talk to each other over gRPC, elect a leader, and keep it in charge with heartbeats.
 
-<p align="center"><img src="assets/architecture.svg" width="600" alt="A Raft cluster: one leader sends heartbeats to its followers"></p>
+<p align="center"><img src="assets/architecture.svg" width="600" alt="Raft flow: a follower times out, becomes a candidate, wins a majority and becomes leader, then sends heartbeats and entries to followers"></p>
 
 ## How it works
 
@@ -42,5 +42,3 @@ make build
 make test
 make lint
 ```
-
-To re-render the diagram after editing `assets/architecture.d2`, run `make diagram` (needs [d2](https://d2lang.com)).
